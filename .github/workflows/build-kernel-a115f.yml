@@ -36,7 +36,7 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y build-essential bc bison flex libssl-dev libelf-dev \
-            libncurses-dev ccache cpio zip unzip git python3 clang \
+            libncurses-dev ccache cpio zip unzip git python3 clang lld \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
           clang --version
           aarch64-linux-gnu-ld --version
