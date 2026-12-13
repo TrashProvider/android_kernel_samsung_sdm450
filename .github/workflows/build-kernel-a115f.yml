@@ -26,7 +26,7 @@ on:
 
 jobs:
   build-kernel:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Kernel Source
@@ -36,19 +36,10 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y build-essential bc bison flex libssl-dev libelf-dev \
-            libncurses-dev ccache cpio zip unzip git python3 gcc-aarch64-linux-gnu \
-            gcc-arm-linux-gnueabi libtinfo5
-
-      - name: Setup Clang 13
-        run: |
-          mkdir -p ${GITHUB_WORKSPACE}/clang
-          cd ${GITHUB_WORKSPACE}/clang
-          wget --no-verbose https://github.com/llvm/llvm-project/releases/download/llvmorg-13.0.1/clang+llvm-13.0.1-x86_64-linux-gnu-ubuntu-18.04.tar.xz
-          tar -xf clang+llvm-13.0.1-*.tar.xz --strip-components=1
-          rm clang+llvm-13.0.1-*.tar.xz
-          echo "${GITHUB_WORKSPACE}/clang/bin" >> $GITHUB_PATH
-
-          ${GITHUB_WORKSPACE}/clang/bin/clang --version
+            libncurses-dev ccache cpio zip unzip git python3 clang \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          clang --version
+          aarch64-linux-gnu-ld --version
 
       - name: Clone, apply KSU and NoMount
         run: |
@@ -77,8 +68,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ccache-a11-${{ github.run_id }}
-          restore-keys: ccache-a11-
+          key: ccache-a11-clang18-${{ github.run_id }}
+          restore-keys: ccache-a11-clang18-
 
       - name: Setup CCache
         if: ${{ !inputs.disable_ccache }}
@@ -89,7 +80,8 @@ jobs:
               echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
               echo "CCACHE_NOHASHDIR=true"
               echo "CCACHE_COMPILERCHECK=string:$CLANG_HASH"
-              echo "CCACHE_MAXSIZE=500M"
+              echo "CCACHE_MAXSIZE=1G"
+              echo "CCACHE_COMPRESS=1"
               echo "USE_CCACHE=1"
             } >> $GITHUB_ENV
             ccache -z
@@ -121,6 +113,7 @@ jobs:
             CLANG_TRIPLE=aarch64-linux-gnu-
             CROSS_COMPILE=aarch64-linux-gnu-
             CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            KCFLAGS="-Wno-error=strict-prototypes"
             LOCALVERSION="$CUSTOM_LOCALVERSION"
             KBUILD_BUILD_USER="nleloc"
             KBUILD_BUILD_HOST="githubshit"
