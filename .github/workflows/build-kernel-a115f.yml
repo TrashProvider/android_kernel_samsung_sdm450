@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       integrate_xxksu:
-        description: "Integrate KSU (backslashxx's fork)"
+        description: "Integrate xxKSU (backslashxx's fork, remaintained by community)"
         required: true
         type: boolean
         default: false
@@ -45,7 +45,7 @@ jobs:
         run: |
           if [ "${{ inputs.integrate_xxksu }}" == "true" ]; then
             echo "=> Integrating xxKSU..."
-            git clone https://github.com/nleloc/xxksu.git xxksu --depth=1
+            git clone https://github.com/RexxSU/KernelSU.git xxksu --depth=1
             ln -sf "$PWD/xxksu/kernel" drivers/kernelsu
 
             echo 'source "drivers/kernelsu/Kconfig"' >> drivers/Kconfig
